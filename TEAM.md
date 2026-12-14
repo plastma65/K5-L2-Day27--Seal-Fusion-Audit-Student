@@ -24,9 +24,9 @@ Chia sequence 01–04 cho các máy: một sequence chỉ nằm trên một máy
 
 ## Ghi nhận T1 · Ba nhân chứng (frame 0, sequence 01)
 
-- Xe đỗ track: ...
-- Xe chạy track: ...
-- Nhân chứng đang bất đồng (nếu có): ...
+- Xe đỗ track: 1–6 (`speed_ms` 0,36–0,58 m/s)
+- Xe chạy track: 7–10 (`speed_ms` 6,77–13,36 m/s)
+- Nhân chứng đang bất đồng (nếu có): không. Ở frame 0, LiDAR, ảnh và cuboid khớp trên cả cam01, cam03, cam05: độ lệch hình chiếu 0,3–3,4 px (< 9 px ≈ 0,5°), mọi cuboid có 364–383 điểm LiDAR, nên frame 0 chưa có dấu hiệu lệch calibration hay lệch đồng bộ. Ghi nhận theo số liệu script (P1 Thịnh); xác nhận bằng mắt trên CVAT task `D27-SEAL-seq01` bổ sung sau. Đối chiếu: lệch calibration cam03 chỉ bắt đầu từ frame 8 (`flags_01.csv`).
 
 ## Cá nhân
 
