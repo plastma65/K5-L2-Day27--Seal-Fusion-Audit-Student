@@ -11,6 +11,7 @@
 | sequence_01 | track 3 (size_drift) | Hold | Kích thước lệch 25% so với 3 frame đầu | Chờ mở f6/f15 cam01 track 3 |
 | sequence_04 | track 5 (size_plausible) | Hold | `l_mean` = 9,50 m ngoài khoảng [3,0; 6,0] m; residual 8,5 px | Chờ xem ba hình chiếu track 5 (Lâm, f5 cam01) |
 | sequence_04 | track 90 (no_support) | Hold | < 10 điểm LiDAR trong f4–11 (8 frame) | Chờ xem LiDAR + ảnh f8 cam01/cam05 |
-| sequence_05 | toàn sequence (hold-out) | Hold | `sync_signature=chua_kiem`; chưa chạy vì chưa có tag `lock-d27` | Sau tag: chạy đúng 1 lần `fusion_checks_l2.py` trên seq05, rồi mở ảnh theo cờ (quỹ còn lại) |
+| sequence_05 | cam01 từ f12 | Rework · `SNS` | f12: hộp lệch ~12 px sang trái (xe đỗ +13,3, xe chạy +11,3 px, cùng chiều), cam03 cùng frame −1,2 px, f19 vẫn ~18 px | Hiệu chỉnh extrinsic cam01 rồi chạy lại |
+| sequence_05 | track 3/8 từ f15 | Rework · `LBL` | Hai ID đổi chỗ ở f15 (f14: 3 ở xe đỗ x=18,9, 8 ở xe chạy x=14,3) và giữ đến f19; implied_speed 95/91 m/s là hệ quả | Gán lại ID đúng xe |
 
 Mã nguyên nhân: `LBL` (người gán nhãn; box ma chấp nhận cả `MDL`), `MDL` (mô hình tiền gán nhãn / box ma), `SNS` (cảm biến/calib; đồng bộ chấp nhận cả `PRC`), `PRC` (quy trình/xử lý dữ liệu; đồng bộ chấp nhận cả `SNS`).
