@@ -2,10 +2,11 @@
 
 ## Thông tin nhóm
 
-- Tên nhóm (mã nhóm):
-- Lớp / Level:
-- Nhánh thực hiện: A / B / C
-- Repo nhóm: `K5-<Level>-DAY27-<TenNhom>-FusionAudit`
+- Tên nhóm (mã nhóm): Seal (`SEAL` khi chạy `push_cvat_labels.py --group`)
+- Lớp / Level: L2
+- Nhánh thực hiện: A
+- Repo nhóm: https://github.com/plastma65/K5-L2-Day27--Seal-Fusion-Audit-Student
+- Chia vai và sequence: **ngẫu nhiên** bằng `random.Random("seal-d27")` (xem [plan.md](plan.md))
 
 ## Thành viên
 
@@ -13,12 +14,11 @@
 
 | STT | Họ tên | MSSV | Email | Bí danh | Vai trò |
 | --: | ------ | ---- | ----- | ------- | ------- |
-|   1 | ...    | ...  | ...   | P1      | Trưởng guideline (chốt ngưỡng `thresholds.yaml`, ghi lý do từ phân bố) |
-|   2 | ...    | ...  | ...   | P2      | Người chạy lệnh (`labkit`, `fusion_checks_l2.py`, giữ tên tệp) |
-|   3 | ...    | ...  | ...   | P3      | Trưởng nhật ký (`audit_log.csv`, giữ quỹ 30 lượt; kiêm Điều phối nếu nhóm 4) |
-|   4 | ...    | ...  | ...   | P4      | Trưởng QC (`qc6.csv`, kiểm mỗi nhận định có một con số) |
-
-*(Nếu nhóm 5 người, thêm dòng `5` với bí danh `P5`, vai trò `Điều phối (giữ giờ, 5 slide)`.)*
+|   1 | Nguyễn Tiến Thịnh | 2A202603354 | GitHub `thinhnguyen83205` | P1 | Trưởng guideline (chốt ngưỡng `thresholds.yaml`, ghi lý do từ phân bố); giữ máy CVAT `sequence_01` |
+|   2 | Doãn Tùng Lâm | 2A202603227 | GitHub `doantunglam` | P2 | Người chạy lệnh (`labkit`, `fusion_checks_l2.py`, giữ tên tệp); giữ máy CVAT `sequence_04` |
+|   3 | Trần Tuấn Anh | 2A202603230 | GitHub `plastma65` | P3 | Trưởng nhóm + Trưởng nhật ký (`audit_log.csv`, giữ quỹ 30 lượt); giữ máy CVAT `sequence_03` |
+|   4 | Nguyễn Đức Hạnh | 2A202603344 | GitHub `duchanhdev` | P4 | Trưởng QC (`qc6.csv`, `decision.md`, kiểm mỗi nhận định có một con số); giữ máy CVAT `sequence_05` (hold-out) |
+|   5 | Hoàng Mạnh Hùng | 2A202604046 | GitHub `hung096849` | P5 | Điều phối (giữ giờ, 5 slide `present.pdf`, `group_report.md`); giữ máy CVAT `sequence_02` |
 
 Chia sequence 01–04 cho các máy: một sequence chỉ nằm trên một máy CVAT; ai mở ảnh của sequence nào thì sang máy đó. Trưởng nhật ký là người duy nhất ghi `audit_log.csv` để quỹ 30 lượt không bị đếm trùng.
 
@@ -36,4 +36,4 @@ Mỗi thành viên tạo một báo cáo riêng trong `report/team/` theo dạng
 report/team/MSSV_HoTen.md
 ```
 
-Ví dụ: `report/team/2A20260001_NguyenVanAn.md`.
+Tên tệp của nhóm: `2A202603354_NguyenTienThinh.md`, `2A202603227_DoanTungLam.md`, `2A202603230_TranTuanAnh.md`, `2A202603344_NguyenDucHanh.md`, `2A202604046_HoangManhHung.md`.
