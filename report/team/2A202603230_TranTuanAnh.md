@@ -9,14 +9,16 @@
 
 ## 2. Phần việc phụ trách và đóng góp cụ thể
 
-- Ngưỡng đã đề xuất và con số làm căn cứ: ...
-- Một cờ đã xem trên CVAT (seq / frame / track / camera, đúng hay sai, vì sao): ...
-- Một lần đổi ý khi thấy số liệu mới: ...
-- Dấu hiệu tin nhất để phân biệt calibration và đồng bộ: ...
+- Ngưỡng đã đề xuất và con số làm căn cứ: ngưỡng do P1 Thịnh chốt; mình chạy thử bảng sức khỏe 4 sequence và chuyển số liệu căn cứ cho P1, trong đó rõ nhất là `moving_speed_ms`: xe đỗ (track 1–6) 0,36–0,75 m/s, xe chạy (track 7–10) 6,77–13,36 m/s, không track nào ở giữa, nên mọi ngưỡng trong khoảng (0,75; 6,77) đều tách đúng hai nhóm (P1 chọn 3,0). Mình cũng chỉ ra với `size_cv` mặc định 0,05 (báo khi lệch > 10%) thì bỏ sót hai track seq03 có `size_cv` ≈ 0,02; P1 hạ xuống 0,015 và về sau hai track này hóa ra là dấu vết của việc đổi ID 4 ↔ 6.
+- Một cờ đã xem trên CVAT (seq / frame / track / camera, đúng hay sai, vì sao): seq03 / frame 3 / track 8 / cam05, cờ `moving_only` **đúng**. Cuboid ôm khít điểm LiDAR, nhưng trên ảnh cam05 các xe chạy lệch (xe 10 đáy hộp cao hơn đáy xe ~55 px, xe 7 chìa ~10 px, xe 8 ~4–5 px) trong khi xe đỗ 1 và 5 khớp; cùng frame trên cam03 xe 8 khớp. Chỉ xe chạy lệch và chỉ ở một camera nên là lệch đồng bộ (`SNS`/`PRC`), không phải nhãn. Lượt f11 cam05 cho thấy xe 8 vẫn lệch ~23 px, nên lỗi kéo dài quá khoảng f0–9 mà cờ báo.
+- Một lần đổi ý khi thấy số liệu mới: ở seq03 f11 cam01 mình thấy hộp của track 10 nằm ở góc ảnh trên nền trống, không có thân xe, và nghi box ma. Đối chiếu số liệu thì cuboid 10 vẫn có ~360 điểm LiDAR ở mọi frame, và ở f11 xe đang chạy song song sát xe thu dữ liệu (x ≈ 1,5 m, gần ngang camera) nên cuboid nằm vắt qua mặt phẳng camera và CVAT chiếu bị vỡ. Mình đổi kết luận thành "không phải lỗi nhãn" và không tốn thêm lượt. Cũng nhờ ca này mà nhóm nhận ra dòng seq02 f10 cam05 track 8 (P5) cùng hiện tượng, nên mở thêm f3 cam05 để chốt seq02 sạch thay vì kết luận nhầm là lệch đồng bộ.
+- Dấu hiệu tin nhất để phân biệt calibration và đồng bộ: so **xe đỗ với xe chạy trên cùng camera, cùng frame**. Calibration làm mọi hộp dời như nhau bất kể vận tốc: seq01 cam03 từ f8 xe đỗ lệch ~18,7 px và xe chạy ~20,5 px (≈ 1,1°), trước f8 chỉ 1,4 và 2,9 px. Đồng bộ chỉ làm xe chạy lệch: seq03 cam05 xe đỗ 0–4 px còn xe chạy 15–92 px. Kèm theo một camera đối chứng cùng frame (cam03) để chắc lỗi nằm ở camera chứ không ở cuboid.
 
 ## 3. Bằng chứng
 
-- Các dòng đã ghi / phụ trách trong `ket-qua/` (`thresholds.yaml`, `audit_log.csv`, `flags_0N.csv`, `qc6.csv`, `decision.md`, `present.pdf`): ...
+- Các dòng đã ghi / phụ trách trong `ket-qua/` (`thresholds.yaml`, `audit_log.csv`, `flags_0N.csv`, `qc6.csv`, `decision.md`, `present.pdf`): là người duy nhất ghi `ket-qua/audit_log.csv` (giữ quỹ 30 lượt), trong đó 7 lượt seq03 do mình mở (reviewer P3: f3 cam05, f3 cam03, f11 cam05 track 8; f7, f10 cam01 track 2; f11, f12 cam01 track 4); ghi các lượt của P2, P5 theo dòng họ gửi.
+- `TEAM.md` (bảng vai, mục T1), `plan.md` (chia vai ngẫu nhiên seed `seal-d27`, chia quỹ lượt), gắn và push tag `lock-d27` (commit `e8c41a3`).
+- Các kết luận seq03 mình mở được dùng trong `flags_03.csv` (cột `checked`/`correct`), `check_report.md` và các dòng seq03 của `qc6.csv` / `decision.md`.
 
 ## 4. Exit ticket (3 câu)
 
