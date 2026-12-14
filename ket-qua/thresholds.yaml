@@ -3,7 +3,7 @@ calib_deg: 0.5          # tiêu chí lô, không đổi
 calib_min_frames: 3     # lý do: lệch calib là bước nhảy rồi giữ nhiều frame; residual track 1.4–8.5 px (phần lớn < 5) có thể vượt 9 px (0.5°) lẻ 1–2 frame do nhiễu, 3 frame = 0.3 s loại được nhiễu đó
 moving_px: 6.0          # lý do: residual nền phần lớn < 5 px, chênh nền giữa các track ≤ ~3.6 px; 6 px trên nền và dưới 9 px (0.5°); lệch 0.1 s ở 6.77 m/s, 20 m đã ≈ 34 px
 moving_speed_ms: 3.0    # lý do: xe đỗ (track 1–6) 0.36–0.75 m/s, xe chạy (track 7–10) 6.77–13.36 m/s, không track nào ở giữa; 3.0 cách xe đỗ nhanh nhất 4× và xe chạy chậm nhất 2.3×
-size_cv: 0.015          # lý do: 36/41 track = 0.0; nhỏ nhất khác 0 là seq03 track 4 = 0.0208, track 6 = 0.021 (≈ lệch ≥ 4.2%), seq01 track 3 = 0.111; luật báo ở 2×0.015 = 3% nên bắt cả 3, track = 0 không thể báo
+size_cv: 0.015          # lý do: 38/41 track = 0.0; nhỏ nhất khác 0 là seq03 track 4 = 0.0208, track 6 = 0.021 (≈ lệch ≥ 4.2%), seq01 track 3 = 0.111; luật báo ở 2×0.015 = 3% nên bắt cả 3, track = 0 không thể báo
 yaw_jump_deg: 90        # lý do: 40/41 track nhảy 0°, chỉ seq03 track 2 nhảy 180° (xe đỗ); 90° nằm giữa, xe 13.4 m/s không quay nổi 90° trong 0.1 s
 v_max_car_ms: 30        # lý do: xe nhanh nhất seq01 track 10 trung vị 13.4 m/s, 30 = 2.2×; ID nhảy sang xe cách ≥ 3 m trong 0.1 s cho ≥ 30 m/s (ngưỡng 50 bỏ sót nhảy ID giữa 2 xe đỗ sát nhau < 5 m)
 no_support_frames: 3    # lý do: seq04 track 90 (speed 0, không khớp detection 2D) kéo dài 8 frame → 3 bắt được; che khuất ngắn 1–2 frame không báo
