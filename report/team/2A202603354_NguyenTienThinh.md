@@ -15,13 +15,13 @@
   - `yaw_jump_deg: 90`: 40/41 track nhảy 0°, seq03 track 2 nhảy 180°.
   - `v_max_car_ms: 30`: xe nhanh nhất 13.4 m/s; ID nhảy giữa 2 xe cách < 5 m sẽ lọt ngưỡng 50.
   - `no_support_frames: 3`: box nghi ma seq04 track 90 kéo dài 8 frame.
-- Một cờ đã xem trên CVAT (seq / frame / track / camera, đúng hay sai, vì sao): (đang chờ mở ảnh seq01: f7/f8 cam03 t4, f15 cam03 t7, kiểm cờ calib_step cam03 f8–19)
+- Một cờ đã xem trên CVAT (seq / frame / track / camera, đúng hay sai, vì sao): seq01 / f8 / t4 + t7 / cam03, cờ `calib_step` **đúng**. f7 khung t4 còn khít; f8 cả xe đỗ t4 và xe chạy t7 cùng lệch trái (~1/6 và ~1/4 khung; script 19,0 / 23,6 px), f15 t7 vẫn lệch như f8. Xe đỗ cũng lệch, cùng chiều, cùng cỡ, giữ từ f8 nên là calibration cam03 (SNS), không phải đồng bộ. Thêm: seq01 t3 f2/f6 cuboid 4,35 m khít LiDAR, f15 cuboid 5,44 m thừa ~0,55 m mỗi đầu, không có điểm → `size_drift` đúng, LBL ở f10–19 (bác bỏ giả thuyết 3 frame đầu vẽ ngắn)
 - Một lần đổi ý khi thấy số liệu mới: ban đầu coi `size_drift` của seq03 track 4 và track 6 là kích thước trôi. Khi thấy cả hai cùng có cờ `implied_speed` 84 m/s ở f11–12, đối chiếu `labels.json` thì thấy tại f12 hai track đổi chỗ cho nhau (x = 23,0 ↔ 31,5 m) và đổi luôn kích thước (4,42×1,93 ↔ 4,48×1,85). Kết luận đây là ID swap (LBL), `size_drift` chỉ là hệ quả. P3 đã xác nhận bằng ảnh f11/f12 cam01. Ngoài ra đã sửa lý do `size_cv` từ 36/41 thành 38/41 sau khi đếm lại trên `track_health` chính thức.
 - Dấu hiệu tin nhất để phân biệt calibration và đồng bộ: so xe đỗ với xe chạy trên cùng camera, cùng frame. seq01 cam03 từ f8: xe đỗ t4 lệch 19,0 px (f7 chỉ 1,2 px); ở f15 xe chạy t7 lệch 22,7 px, xe đỗ t4 18,7 px, tức lệch như nhau, và bước nhảy giữ nguyên đến f19, nên là calibration (SNS). seq03 cam05 f0–4: xe đỗ 1,6–3,5 px, xe chạy 14,6–15,5 px, chỉ xe chạy lệch, nên là đồng bộ (SNS/PRC).
 
 ## 3. Bằng chứng
 
-- `ket-qua/thresholds.yaml` (toàn bộ ngưỡng và `# lý do:`); `GUIDELINE.md` (guideline kiểm định và mục "Ca đã chốt" #1: vệt LiDAR sau đuôi xe chạy seq02 t7); T1 seq01 frame 0 trong `TEAM.md`; các dòng `audit_log.csv` có `reviewer = P1` ở seq01: (đang chờ mở ảnh seq01, 5 lượt).
+- `ket-qua/thresholds.yaml` (toàn bộ ngưỡng và `# lý do:`); `GUIDELINE.md` (guideline kiểm định và mục "Ca đã chốt" #1: vệt LiDAR sau đuôi xe chạy seq02 t7); T1 seq01 frame 0 trong `TEAM.md`; các dòng `audit_log.csv` có `reviewer = P1` ở seq01: 6 lượt seq01 (f7, f8, f15 cam03; f2, f6, f15 cam01).
 - Cách kiểm lại gợi ý của AI (theo RULES): AI chỉ dùng trên số liệu và mã nguồn, không đưa ảnh vào. Mọi con số đã đối chiếu lại với `labels.json` / `track_health_0N.csv` (ví dụ phát hiện và sửa "tâm dời 0,05 m" thành 0,08 m, "36/41" thành 38/41), và mọi kết luận về lỗi được xác nhận hoặc sẽ được xác nhận bằng lượt mở ảnh trên CVAT (seq01: 5 lượt P1, xem `audit_log.csv`).
 
 ## 4. Exit ticket (3 câu)
