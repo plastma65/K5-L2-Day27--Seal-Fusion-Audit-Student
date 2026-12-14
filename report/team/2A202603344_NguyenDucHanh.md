@@ -10,13 +10,13 @@
 ## 2. Phần việc phụ trách và đóng góp cụ thể
 
 - Ngưỡng đã đề xuất và con số làm căn cứ: soát 7 ngưỡng của P1 trên 41 track (`track_health_01..04.csv`). Khớp: `moving_speed_ms` 3,0 (xe đỗ 0,36–0,75 m/s, xe chạy 6,77–13,36 m/s), `yaw_jump_deg` 90 (chỉ seq03 track 2 = 180°), `size_cv` 0,015 (seq01 track 3 = 0,111 bị bắt; seq03 track 4 = 0,0208, track 6 = 0,021 không bị), `v_max_car_ms` 30 (max 13,36 m/s), `no_support_frames` 3 (seq04 track 90 dài 8 frame), `calib_min_frames` 3 (residual max 8,5 px chỉ 1–2 frame). Đề nghị P1 xem lại: `moving_px` 6,0 vì seq03 track 10 có residual 6,6 px, và seq04 track 5 (xe đỗ, l_mean 9,5 m) làm trung vị xe đỗ lệch.
-- Một cờ đã xem trên CVAT (seq / frame / track / camera, đúng hay sai, vì sao): tôi chưa tự mở lượt nào (các lượt thuộc Thịnh/Hùng/Lâm/Tuấn Anh, tôi không có lượt trong bảng T3). Cờ đầu tiên có kết quả trong `audit_log.csv` là seq03 cam05 `moving_only` (P3 mở f3, f11): ĐÚNG – xe đỗ 1, 5 khớp, xe 8 lệch ~4–5 px ở f3 và ~23 px ở f11, xe 10 lệch ~55 px, cam03 cùng frame khớp; lỗi kéo dài quá f9.
+- Một cờ đã xem trên CVAT (seq / frame / track / camera, đúng hay sai, vì sao): seq03 cam05 `moving_only` (P3 mở f3, f11): ĐÚNG – xe đỗ 1, 5 khớp, xe 8 lệch ~4–5 px ở f3 và ~23 px ở f11, xe 10 lệch ~55 px, cam03 cùng frame khớp; lỗi kéo dài quá f9. Ngoài ra tôi kiểm được bằng số (CVAT API + LiDAR, không cần ảnh): seq01 track 3 `size_drift` là **cờ SAI** (thân xe LiDAR dài 5,55 m ở f9 và 5,53 m ở f10, không đổi; mốc 3 frame đầu 4,35 m mới sai); seq01 cam03 từ f8 **cả camera lệch ~1,1°** (mọi track 15,8–28,3 px, cam01/05 cùng frame 2–3 px); seq05 cam01 từ f12 cả camera lệch ~0,75°; seq05 track 3/8 **đổi ID ở f15** và giữ đến f19.
 - Một lần đổi ý khi thấy số liệu mới: tôi đề xuất dùng `moving_px` thấp hơn, nhưng khi soát lại thấy residual trung vị mọi camera 1,4–3,3 px (seq01 cam03 f8 bất thường tới 18,7–20,5 px) nên giữ 6,0, chỉ ghi chú hai track ngoại lệ thay vì đòi đổi ngưỡng.
 - Dấu hiệu tin nhất để phân biệt calibration và đồng bộ: so px trung vị xe đỗ với xe chạy trên cùng camera và cùng frame. Calibration: cả hai nhóm lệch như nhau, bước nhảy từ một frame rồi giữ nguyên (seq01 cam03 f8: 18,7 và 20,5 px so với 1,4 và 2,9 px trước đó). Đồng bộ: chỉ xe chạy lệch (seq03 cam05: xe đỗ 2,0 px, xe chạy 13,6 px).
 
 ## 3. Bằng chứng
 
-- `ket-qua/qc6.csv` (15 dòng: 4 sequence × 3 camera cho seq01–04 + 3 camera seq05) và `ket-qua/decision.md`: tôi chủ trì.
+- `ket-qua/qc6.csv` (15 dòng: 5 sequence × 3 camera, mỗi dòng một camera × sequence) và `ket-qua/decision.md`: tôi chủ trì.
 - Đã soát: `ket-qua/thresholds.yaml`, `ket-qua/check_report.md`, `ket-qua/flags_01..04.csv`, `ket-qua/track_health_01..04.csv`.
 - Lưu ý: seq01 cam03 f8 lệch lớn hơn các camera khác (18,7–20,5 px so với 1,4–3,3 px), tương đương ~1°, vượt mức 0,5° ~ 9 px.
 
