@@ -240,4 +240,5 @@ Nhóm ghi bổ sung tại đây khi gặp ca mới (ngày, người chốt, quy�
 
 | # | Ca | Quyết định | Lý do | Người chốt |
 | --: | --- | --- | --- | --- |
-| 1 | | | | |
+| 1 | Vệt điểm thưa sau đuôi xe chạy (seq02 track 7, Hùng thấy ~0,7–0,8 m) | **Không phải lỗi.** Cuboid ôm phần điểm dày của thân xe, **không** kéo dài để ôm vệt. Không tính là `size_plausible`/`size_drift`, không ghi `LBL` | Nhòe do LiDAR quét trong lúc xe chạy: vệt dài tối đa ≈ v × 0,1 s. Track 7 chạy 13,1 m/s (11,9–13,6), nên vệt ≤ 1,3 m. Số điểm sau đuôi trong 1,5 m đo được ở f0/f5/f10/f15: 114/50/130/104, xa nhất 1,28–1,49 m. Xe đỗ không có vệt này. Vệt nằm ở **LiDAR**, không làm hộp chiếu lên ảnh bị lệch | P1 Thịnh |
+| 2 | | | | |
