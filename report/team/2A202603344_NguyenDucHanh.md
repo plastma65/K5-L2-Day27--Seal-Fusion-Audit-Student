@@ -1,0 +1,30 @@
+# Báo cáo cá nhân — Nguyễn Đức Hạnh
+
+## 1. Thông tin thành viên
+
+- Họ tên: Nguyễn Đức Hạnh
+- MSSV: 2A202603344
+- Email: (ghi email trường)
+- Bí danh & vai trò trong nhóm: P4, Trưởng QC; máy CVAT `sequence_05` (hold-out)
+
+## 2. Phần việc phụ trách và đóng góp cụ thể
+
+- Ngưỡng đã đề xuất và con số làm căn cứ: soát 7 ngưỡng của P1 trên 41 track (`track_health_01..04.csv`). Khớp: `moving_speed_ms` 3,0 (xe đỗ 0,36–0,75 m/s, xe chạy 6,77–13,36 m/s), `yaw_jump_deg` 90 (chỉ seq03 track 2 = 180°), `size_cv` 0,015 (seq01 track 3 = 0,111 bị bắt; seq03 track 4 = 0,0208, track 6 = 0,021 không bị), `v_max_car_ms` 30 (max 13,36 m/s), `no_support_frames` 3 (seq04 track 90 dài 8 frame), `calib_min_frames` 3 (residual max 8,5 px chỉ 1–2 frame). Đề nghị P1 xem lại: `moving_px` 6,0 vì seq03 track 10 có residual 6,6 px, và seq04 track 5 (xe đỗ, l_mean 9,5 m) làm trung vị xe đỗ lệch.
+- Một cờ đã xem trên CVAT (seq / frame / track / camera, đúng hay sai, vì sao): chưa có lượt xem nào; `audit_log.csv` đang rỗng, các lượt thuộc Thịnh/Hùng/Lâm/Tuấn Anh. Khi có, ghi theo mẫu `03 | 9 | 2 | cam05 | P4 | yaw_flip | top view thấy ...`.
+- Một lần đổi ý khi thấy số liệu mới: tôi đề xuất dùng `moving_px` thấp hơn, nhưng khi soát lại thấy residual trung vị mọi camera 1,4–3,3 px (seq01 cam03 f8 bất thường tới 18,7–20,5 px) nên giữ 6,0, chỉ ghi chú hai track ngoại lệ thay vì đòi đổi ngưỡng.
+- Dấu hiệu tin nhất để phân biệt calibration và đồng bộ: so px trung vị xe đỗ với xe chạy trên cùng camera và cùng frame. Calibration: cả hai nhóm lệch như nhau, bước nhảy từ một frame rồi giữ nguyên (seq01 cam03 f8: 18,7 và 20,5 px so với 1,4 và 2,9 px trước đó). Đồng bộ: chỉ xe chạy lệch (seq03 cam05: xe đỗ 2,0 px, xe chạy 13,6 px).
+
+## 3. Bằng chứng
+
+- `ket-qua/qc6.csv` (15 dòng: 4 sequence × 3 camera cho seq01–04 + 3 camera seq05) và `ket-qua/decision.md`: tôi chủ trì.
+- Đã soát: `ket-qua/thresholds.yaml`, `ket-qua/check_report.md`, `ket-qua/flags_01..04.csv`, `ket-qua/track_health_01..04.csv`.
+- Lưu ý: seq01 cam03 f8 lệch lớn hơn các camera khác (18,7–20,5 px so với 1,4–3,3 px), tương đương ~1°, vượt mức 0,5° ~ 9 px.
+
+## 4. Exit ticket (3 câu)
+
+1. **Xe đỗ khớp ảnh nhưng xe chạy lệch 10 px. Lỗi nhiều khả năng ở đâu, mã nguyên nhân gì?**
+   - Trả lời: Lỗi đồng bộ thời gian giữa camera và LiDAR (xe đỗ gần như đứng yên nên sai lệch thời gian không lộ, xe chạy thì lệch tỉ lệ với tốc độ). Mã `SNS`, hoặc `PRC` nếu do pipeline xử lý timestamp.
+2. **Vì sao phải khóa ngưỡng trước khi chạy sequence 05?**
+   - Trả lời: Để hold-out là kiểm tra độc lập: nếu chỉnh ngưỡng sau khi thấy seq05 thì ngưỡng đã "ăn" theo dữ liệu kiểm tra và không còn đo được tổng quát hóa. Ngưỡng phải cố định (tag `lock-d27`) và seq05 chạy đúng một lần.
+3. **Cờ `implied_speed` báo 80 m/s ở một xe con. Hai nguyên nhân có thể, và một lượt mở ảnh để phân biệt.**
+   - Trả lời: (a) ID swap, track_id nhảy sang xe khác; (b) timestamp thiếu frame làm `dt` quá nhỏ. Mở đúng hai frame k và k+1 của track đó: nếu cuboid frame k+1 nằm trên xe khác (hoặc hai track đổi cho nhau cùng cặp frame) thì là ID swap, nếu vẫn cùng xe thì kiểm timestamp.
