@@ -11,3 +11,15 @@ sequence_02,10,8,cam05,P5,"seq02 không có cờ, kiểm xe chạy (8,7 m/s) tr�
 sequence_04,0,5,cam05,P2,size_plausible l=9.5m,hộp dài bất thường so với thân xe
 sequence_04,6,90,cam01,P2,no_support <10 pts f4-11,hộp không ôm vật thật (box ma)
 sequence_02,3,7,cam05,P5,Xác nhận seq02 cam05 sạch bằng xe chạy nằm trọn trong khung (thay cho f10 bị vỡ hình chiếu),"Cam05 f3 không thấy dấu hiệu đồng bộ: xe đỗ và các xe chạy 8, 9, 10 đều khớp. Track 7 bị track 9 che gần hết nên bằng chứng chính là 3 xe chạy 8, 9, 10. Ghi chú: top view track 7 (f3, f10) có vệt điểm thưa ~0,7–0,8 m kéo ra phía đuôi ngoài hộp, không làm hộp lệch; chuyển P1 xem có cần đưa vào GUIDELINE."
+sequence_05,11,5,cam01,P4,calib_step cam01 f12-19: frame trước bước nhảy,"f11 không thấy lệch: hộp xe đỗ 5 khớp thân xe (~0,5 px)"
+sequence_05,12,5,cam01,P4,"calib_step cam01: frame đầu bước nhảy, so xe đỗ với xe chạy cùng ảnh","f12 hộp lệch sang trái so với xe ~12 px; xe đỗ +13,3 px, xe chạy +11,3 px, cùng chiều cùng độ lớn → calibration (SNS), không phải đồng bộ"
+sequence_05,12,5,cam03,P4,camera đối chứng cùng frame cho calib_step cam01,"cam03 cùng frame chỉ lệch −1,2 px, khớp → lỗi chỉ ở cam01"
+sequence_05,19,1,cam01,P4,calib_step cam01: lệch có giữ tới cuối không,f19 vẫn lệch ~18 px → bước nhảy từ f12 giữ đến hết sequence
+sequence_05,14,3,cam01,P4,implied_speed 95/91 m/s track 3 và 8 f14-15: trước cú nhảy,"f14: ID 3 ở xe đỗ (x=18,9), ID 8 ở xe chạy (x=14,3); cuboid ôm khít"
+sequence_05,15,3,cam01,P4,implied_speed track 3/8: sau cú nhảy,"f15: ID 3 và 8 đổi chỗ, cuboid vẫn ôm khít điểm LiDAR → ID swap (LBL), giữ đến f19; tốc độ 95/91 m/s chỉ là hệ quả"
+sequence_01,7,4,cam03,P1,calib_step cam03 f8-19: frame trước bước nhảy,"f7 khung xe đỗ t4 còn khít thân xe (script 1,2 px)"
+sequence_01,8,4,cam03,P1,"calib_step cam03: frame đầu bước nhảy, so xe đỗ t4 với xe chạy t7 cùng ảnh","f8 cả xe đỗ t4 và xe chạy t7 cùng lệch trái (~1/6 và ~1/4 khung; script 19,0 / 23,6 px), cùng chiều cùng cỡ → calibration cam03 (SNS), không phải đồng bộ"
+sequence_01,15,7,cam03,P1,calib_step cam03: lệch có giữ tới cuối không,"f15 t7 vẫn lệch như f8 (script xe chạy t7 22,7 px, xe đỗ t4 18,7 px) → bước nhảy giữ nguyên từ f8"
+sequence_01,2,3,cam01,P1,"size_drift track 3: frame đầu track, kiểm giả thuyết 3 frame đầu vẽ ngắn","f2 cuboid 4,35 m khít điểm LiDAR, không ngắn hơn thân xe"
+sequence_01,6,3,cam01,P1,size_drift track 3: frame trước đoạn cờ f10-19,"f6 cuboid 4,35 m khít điểm LiDAR"
+sequence_01,15,3,cam01,P1,size_drift track 3: frame trong đoạn cờ,"f15 cuboid 5,44 m thừa ~0,55 m mỗi đầu, không có điểm LiDAR ở phần thừa → size_drift đúng, LBL ở f10-19 (bác bỏ giả thuyết 3 frame đầu vẽ ngắn)"
