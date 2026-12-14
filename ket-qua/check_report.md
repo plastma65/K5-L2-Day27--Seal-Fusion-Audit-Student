@@ -6,7 +6,7 @@
 | implied_speed (hold-out) | 05 | 2 (t3, t8, f14–15) | 2 | 2 | 0 | 2/2 | ID 3 và 8 đổi chỗ từ f15 (LBL) |
 | moving_only | 03 | 1 (cam05, f0–9) | 1 | 1 | 0 | 1/1 | audit: seq03 f3, f11 cam05; cam03 đối chứng khớp |
 | size_plausible | 04 | 1 (track 5) | 1 | 1 | 0 | 1/1 | seq04 t5 f0 cam05: hộp dài bất thường so với thân xe (l=9,5 m) |
-| size_drift | 01, 03 | 3 (01 t3; 03 t4, t6) | 2 | 0 | 2 | 0/2 (seq03); seq01 t3 chưa xem | 03 t4/t6 chỉ 1%, hệ quả của ID switch, cuboid vẫn ôm khít xe thật: sai họ lỗi (GUIDELINE 2.2); lỗi thật đã tính ở implied_speed |
+| size_drift | 01, 03 | 3 (01 t3; 03 t4, t6) | 3 | 1 | 2 | 1/3 | seq01 t3: P1 xem f2, f6, f15 cam01, cuboid 4,35 m khít LiDAR rồi 5,44 m thừa ~0,55 m mỗi đầu ở f15 (LBL, đúng). seq03 t4/t6 chỉ 1%, hệ quả của ID switch, cuboid ôm khít xe thật: sai họ lỗi (GUIDELINE 2.2) |
 | yaw_flip | 03 | 1 (t2, f6–9) | 1 | 1 | 0 | 1/1 | đảo 180° so với chính track; chưa chắc đầu xe thật |
 | implied_speed | 03 | 2 (t4, t6, f11–12) | 2 | 2 | 0 | 2/2 | ID 4 và 6 đổi chỗ ở f12 (LBL) |
 | no_support | 04 | 1 (track 90, f4–11) | 1 | 1 | 0 | 1/1 | seq04 t90 f6 cam01: hộp không ôm vật thật (box ma) |
