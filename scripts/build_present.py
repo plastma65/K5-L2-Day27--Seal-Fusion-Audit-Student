@@ -64,7 +64,7 @@ def md_table(path):
             if header and rows:
                 break
             continue
-        cells = [c.strip() for c in s.strip("|").split("|")]
+        cells = [plain(c) for c in s.strip("|").split("|")]
         if all(re.fullmatch(r":?-+:?", c or "-") for c in cells):
             continue
         if header is None:
@@ -74,14 +74,31 @@ def md_table(path):
     return header, rows
 
 
-def check_report_line(prefix):
+def plain(text):
+    """Bỏ định dạng markdown (**đậm**, `mã`) để in lên slide."""
+    return re.sub(r"\*\*|`", "", text).strip()
+
+
+def check_report_sync():
+    """Các gạch đầu dòng ngay sau dòng 'Phân biệt đồng bộ và calibration' trong check_report.md.
+    Mẫu cũ ghi số ngay trên dòng đó (không có '…') thì lấy chính dòng đó."""
     path = OUT / "check_report.md"
     if not path.is_file():
-        return None
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith(prefix) and "…" not in line:
-            return line.strip()
-    return None
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if not line.startswith("Phân biệt đồng bộ"):
+            continue
+        bullets = []
+        for nxt in lines[i + 1:]:
+            if nxt.lstrip().startswith(("- ", "* ")):
+                bullets.append(plain(nxt.lstrip()[2:]))
+            elif nxt.strip() and bullets:
+                break
+        if bullets:
+            return bullets
+        return [plain(line)] if "…" not in line and re.search(r"\d", line) else []
+    return []
 
 
 def load():
@@ -98,7 +115,7 @@ def load():
         "holdout": read_csv("flags_holdout.csv"),
         "qc6": read_csv("qc6.csv"),
         "decision": md_table(OUT / "decision.md"),
-        "sync_line": check_report_line("Phân biệt đồng bộ"),
+        "sync": check_report_sync(),
     }
 
 
@@ -181,21 +198,31 @@ def build_pdf(d, path):
         fig.text(0.04, 0.03, "Nhóm Seal · Day 27 Kiểm định hợp nhất Camera–LiDAR", color=grey, fontsize=9)
         return fig
 
-    def table(fig, header, rows, box=(0.04, 0.12, 0.92, 0.72), widths=None, font=11):
+    def table(fig, header, rows, box=(0.04, 0.12, 0.92, 0.72), widths=None, font=11, maxlen=None):
         ax = fig.add_axes(box)
         ax.axis("off")
         if not rows:
             ax.text(0.5, 0.5, "chưa có dữ liệu", ha="center", va="center", fontsize=16, color=amber)
             return
         widths = widths or [1 / len(header)] * len(header)
-        # số ký tự vừa một dòng của cột: bề rộng cột (inch) * 72 / (cỡ chữ * 0.6)
-        chars = [max(6, int(w * box[2] * fig.get_figwidth() * 72 / (font * 0.6))) for w in widths]
-        cells = [["\n".join(textwrap.wrap(str(c), n)) or "" for c, n in zip(r, chars)] for r in rows]
+        rows = [[str(c) if not maxlen or len(str(c)) <= maxlen else str(c)[:maxlen - 1].rstrip() + "…" for c in r]
+                for r in rows]
+
+        def layout(font):
+            # số ký tự vừa một dòng của cột: bề rộng cột (inch) * 72 / (cỡ chữ * 0.6)
+            chars = [max(6, int(w * box[2] * fig.get_figwidth() * 72 / (font * 0.6))) for w in widths]
+            cells = [["\n".join(textwrap.wrap(c, n)) or "" for c, n in zip(r, chars)] for r in rows]
+            line_h = font * 1.45 / 72 / (box[3] * fig.get_figheight())  # một dòng chữ, theo tỉ lệ chiều cao trục
+            lines = [max(c.count("\n") + 1 for c in r) for r in cells]
+            return cells, line_h, lines, line_h * (1.6 + sum(n + 0.6 for n in lines))
+
+        cells, line_h, lines, total = layout(font)
+        while total > 1 and font > 7:  # co chữ đến khi bảng vừa khung
+            font -= 0.5
+            cells, line_h, lines, total = layout(font)
         t = ax.table(cellText=cells, colLabels=header, colWidths=widths, loc="upper center", cellLoc="left")
         t.auto_set_font_size(False)
         t.set_fontsize(font)
-        line_h = font * 1.45 / 72 / (box[3] * fig.get_figheight())  # một dòng chữ, theo tỉ lệ chiều cao trục
-        lines = [max(c.count("\n") + 1 for c in r) for r in cells]
         for (r, _), cell in t.get_celld().items():
             cell.PAD = 0.03
             cell.set_edgecolor("#d0d5dd")
@@ -228,21 +255,25 @@ def build_pdf(d, path):
                 rows.append([label, f"{f.get('rule')} · {flag_where(f)}", f.get("value", ""),
                              (a or {}).get("finding", "chưa có dòng audit_log")])
         table(fig, ["", "Luật · vị trí", "Giá trị", "Phát hiện khi mở ảnh"], rows,
-              box=(0.04, 0.5, 0.92, 0.33), widths=[0.1, 0.35, 0.15, 0.4])
+              box=(0.04, 0.47, 0.92, 0.37), widths=[0.08, 0.3, 0.12, 0.5], maxlen=230)
         prow = [[r, c["flags"], c["seen"], c["ok"], c["bad"], f"{c['ok']}/{c['seen']}" if c["seen"] else "chưa xem"]
                 for r, c in prec.items()] if d["has_flags"] else []
         table(fig, ["Luật", "Cờ báo", "Đã xem", "Đúng", "Sai", "Precision"], prow,
-              box=(0.04, 0.08, 0.92, 0.38), widths=[0.3, 0.14, 0.14, 0.14, 0.14, 0.14])
+              box=(0.04, 0.07, 0.92, 0.37), widths=[0.3, 0.14, 0.14, 0.14, 0.14, 0.14])
         pdf.savefig(fig); plt.close(fig)
 
         # 3. Calibration hay đồng bộ
         fig = slide(pdf, 3, "Calibration hay đồng bộ?", "So xe đỗ với xe chạy trên cùng camera · 0,5° ≈ 9 px ở tâm ảnh (fx = 1000)")
         table(fig, ["Sequence", "Camera", "Kết luận", "Từ frame", "Mã gốc", "Quyết định"], calib_sync_rows(d["qc6"]),
-              box=(0.04, 0.3, 0.92, 0.52))
-        note(fig, d["sync_line"] or "check_report.md: chưa có dòng 'Phân biệt đồng bộ và calibration' với số px",
-             y=0.2, color=None if d["sync_line"] else amber)
+              box=(0.04, 0.6, 0.92, 0.24))
+        if d["sync"]:
+            fig.text(0.04, 0.55, "Xe đỗ và xe chạy, trung vị px (check_report.md):", fontsize=12, weight="bold", color=navy)
+            body = "\n".join("\n".join(textwrap.wrap("• " + b, 150, subsequent_indent="   ")) for b in d["sync"])
+            fig.text(0.04, 0.51, body, fontsize=11, va="top", linespacing=1.5)
+        else:
+            note(fig, "check_report.md: chưa có số px xe đỗ / xe chạy", y=0.5, color=amber)
         note(fig, "Calibration: xe đỗ và xe chạy lệch như nhau, bước nhảy từ một frame rồi giữ. "
-                  "Đồng bộ: xe đỗ khớp, xe chạy lệch tăng theo tốc độ.", y=0.13, color=grey)
+                  "Đồng bộ: xe đỗ khớp, xe chạy lệch tăng theo tốc độ.", y=0.08, color=grey)
         pdf.savefig(fig); plt.close(fig)
 
         # 4. Sequence 05
@@ -275,9 +306,11 @@ def build_pdf(d, path):
         if not rows and d["qc6"]:
             header = ["Sequence", "Camera", "Quyết định", "Mã gốc", "Điều kiện"]
             rows = [[r["seq"], r["cam"], r["verdict"], r["main_root_cause"], r["condition"]] for r in d["qc6"]]
-        table(fig, header or [], rows[:10], font=10)
+        n = len(header or [])
+        widths = [0.11, 0.17, 0.11, 0.33, 0.28] if n == 5 else None
+        table(fig, header or [], rows[:12], box=(0.04, 0.13, 0.92, 0.71), widths=widths, font=10, maxlen=170)
         a = d["audit"]
-        note(fig, f"Lượt mở ảnh đã dùng: {len(a)}/{BUDGET}" if a is not None else "audit_log.csv: chưa có", y=0.08)
+        note(fig, f"Lượt mở ảnh đã dùng: {len(a)}/{BUDGET}" if a is not None else "audit_log.csv: chưa có", y=0.07)
         pdf.savefig(fig); plt.close(fig)
     return path
 
@@ -305,7 +338,9 @@ def report_sections(d):
     else:
         out.append("...")
     out.append("")
-    out += [d['sync_line'] or 'Tách calibration và đồng bộ: ...', '']
+    out += ["Tách calibration và đồng bộ (trung vị px xe đỗ / xe chạy, từ `check_report.md`):", ""]
+    out += [f"- {b}" for b in d["sync"]] or ["..."]
+    out.append("")
 
     out += ["## 3. Kết quả sequence kiểm tra (sequence 05)", "",
             "Tóm tắt cờ phát hiện trong `ket-qua/flags_holdout.csv` sau tag `lock-d27`:", ""]
