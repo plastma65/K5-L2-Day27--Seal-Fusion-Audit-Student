@@ -5,7 +5,8 @@
 | calib_step | 01 | 1 (cam03, f8–19) | | | | | |
 | moving_only | 03 | 1 (cam05, f0–9) | 1 | 1 | 0 | 1/1 | audit: seq03 f3, f11 cam05; cam03 đối chứng khớp |
 | size_plausible | 04 | 1 (track 5) | 1 | 1 | 0 | 1/1 | seq04 t5 f0 cam05: hộp dài bất thường so với thân xe (l=9,5 m) |
-| size_drift | 01, 03 | 3 (01 t3; 03 t4, t6) | 2 | 2 | 0 | 2/2 (seq03); seq01 t3 chưa xem | 03 t4/t6 chỉ 1%, là hệ quả của ID switch, không phải trôi kích thước |
+| size_drift | 01, 03 | 3 (01 t3; 03 t4, t6) | 2 | 0 | 2 | 0/2 (seq03); seq01 t3 chưa xem | 03 t4/t6 chỉ 1%, hệ quả của ID switch, cuboid vẫn ôm khít xe thật: sai họ lỗi (GUIDELINE 2.2); lỗi thật đã tính ở implied_speed |
+| yaw_flip | 03 | 1 (t2, f6–9) | 1 | 1 | 0 | 1/1 | đảo 180° so với chính track; chưa chắc đầu xe thật |
 | implied_speed | 03 | 2 (t4, t6, f11–12) | 2 | 2 | 0 | 2/2 | ID 4 và 6 đổi chỗ ở f12 (LBL) |
 | no_support | 04 | 1 (track 90, f4–11) | 1 | 1 | 0 | 1/1 | seq04 t90 f6 cam01: hộp không ôm vật thật (box ma) |
 
@@ -19,6 +20,4 @@ Phân biệt đồng bộ và calibration (trung vị px của residual hình ch
 
 Nhánh C: recall = … / … (mẫu số = số lỗi nhóm đã xác nhận; đây là ước lượng).
 
-Ghi chú: luật `yaw_flip` (seq03 track 2, f6–9) có trong cờ nhưng không có dòng ở bảng trên; đã xem 1/1 (đúng so với chính track, chưa chắc đầu xe thật). calib_step, size_plausible và no_support chưa xem trong CVAT.
-
-Cảnh báo seq02: P5 thấy xe chạy track 8 trên cam05 f10 có khung chiếu rơi xuống mặt đường trống (nghi lệch đồng bộ) dù script đo 4,6 px và không có cờ; ngưỡng seq02 có thể quá lỏng, cần xem thêm frame/camera.
+Cảnh báo seq02 đã được giải: lượt f10 cam05 bị vỡ hình chiếu CVAT (cuboid vắt qua mặt phẳng camera), lượt f3 cam05 xác nhận sạch (3 xe chạy 8, 9, 10 khớp), nên không có dấu hiệu ngưỡng quá lỏng.
