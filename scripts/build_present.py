@@ -246,7 +246,7 @@ def build_pdf(d, path):
 
         # 2. Một cờ đúng, một cờ sai
         prec = precision_table(d["flags"])
-        fig = slide(pdf, 2, "Bộ kiểm tra: một cờ đúng, một cờ sai", "ket-qua/flags_01..04.csv · audit_log.csv")
+        fig = slide(pdf, 2, "Bộ kiểm tra: một cờ đúng, một cờ sai", "ket-qua/flags_01..04.csv · audit_log.csv · precision trên seq01–04, seq05 ở slide 4")
         rows = []
         for label, f, a in pick_examples(d["flags"], d["audit"]):
             if f is None:
@@ -331,6 +331,7 @@ def report_sections(d):
         out.append("- Theo sequence: " + ", ".join(f"seq{s} {n}" for s, n in sorted(per_seq.items())))
     out.append("")
     if d["has_flags"]:
+        out += ["Precision trên seq01–04 (cờ seq05 hold-out tính riêng ở mục 3):", ""]
         out += ["| Luật | Cờ báo | Đã xem | Đúng | Sai | Precision (đúng/đã xem) |", "| --- | ---: | ---: | ---: | ---: | --- |"]
         for r, c in precision_table(d["flags"]).items():
             out.append(f"| {r} | {c['flags']} | {c['seen']} | {c['ok']} | {c['bad']} | "
@@ -358,11 +359,18 @@ def report_sections(d):
     out += ["## 4. Quyết định bàn giao và điều kiện", "",
             "Tổng hợp quyết định theo đơn vị nhỏ nhất (chi tiết trong `ket-qua/qc6.csv` và `ket-qua/decision.md`):", ""]
     qc6 = d["qc6"]
-    if not qc6:
+    header, rows = d["decision"]
+    if not qc6 and not rows:
         out.append("...")
-    else:
+    if qc6:
         verdicts = Counter(r["verdict"] for r in qc6)
-        out.append(f"- {len(qc6)} camera × sequence: " + ", ".join(f"{v} {n}" for v, n in verdicts.items()))
+        out.append(f"- Phiếu QC 6: {len(qc6)} camera × sequence: " + ", ".join(f"{v} {n}" for v, n in verdicts.items()))
+    if rows:
+        # bảng của decision.md: đã theo đơn vị nhỏ nhất (camera từ frame F, track, đoạn)
+        out += [f"- `decision.md`: {len(rows)} đơn vị", "", "| " + " | ".join(header) + " |",
+                "| " + " | ".join("---" for _ in header) + " |"]
+        out += ["| " + " | ".join(c or "–" for c in r) + " |" for r in rows]
+    elif qc6:
         out += ["", "| Sequence | Camera | Quyết định | Mã gốc | Điều kiện |", "| --- | --- | --- | --- | --- |"]
         for r in qc6:
             out.append(f"| {r['seq']} | {r['cam']} | {r['verdict']} | {r['main_root_cause'] or '-'} | {r['condition'] or '-'} |")
